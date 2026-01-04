@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agadah-Bot Architecture Comparison</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --text-primary: #f0f6fc;
+            --text-secondary: #8b949e;
+            --text-muted: #6e7681;
+            --accent-blue: #58a6ff;
+            --accent-green: #3fb950;
+            --accent-purple: #a371f7;
+            --accent-orange: #f78166;
+            --accent-yellow: #d29922;
+            --border-color: #30363d;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-old: linear-gradient(135deg, #ff6b6b 0%, #ffa502 100%);
+            --gradient-new: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 4rem 2rem;
+            background: radial-gradient(ellipse at top, #1a1f35 0%, var(--bg-primary) 70%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff 0%, #a0aec0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .badge-row {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .badge-old {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .badge-new {
+            background: rgba(79, 172, 254, 0.2);
+            color: #4facfe;
+            border: 1px solid rgba(79, 172, 254, 0.3);
+        }
+
+        /* Navigation */
+        nav {
+            position: sticky;
+            top: 0;
+            background: rgba(13, 17, 23, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 100;
+            padding: 1rem 0;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--accent-blue);
+        }
+
+        /* Sections */
+        section {
+            padding: 5rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        section:last-child {
+            border-bottom: none;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Comparison Grid */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .arch-card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .arch-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .arch-card.old::before {
+            background: var(--gradient-old);
+        }
+
+        .arch-card.new::before {
+            background: var(--gradient-new);
+        }
+
+        .arch-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .arch-card.old h3 {
+            color: #ff6b6b;
+        }
+
+        .arch-card.new h3 {
+            color: #4facfe;
+        }
+
+        .arch-card .tech-stack {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Pipeline Diagram */
+        .pipeline {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .pipeline-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .pipeline-node {
+            background: var(--bg-tertiary);
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            white-space: nowrap;
+            border: 1px solid var(--border-color);
+        }
+
+        .old .pipeline-node {
+            border-left: 3px solid #ff6b6b;
+        }
+
+        .new .pipeline-node {
+            border-left: 3px solid #4facfe;
+        }
+
+        .pipeline-arrow {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+        }
+
+        .pipeline-phase {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .pipeline-phase:first-child {
+            margin-top: 0;
+        }
+
+        /* Feature List */
+        .feature-list {
+            list-style: none;
+            margin-top: 1.5rem;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .feature-list .icon {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+        }
+
+        .old .feature-list .icon {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+        }
+
+        .new .feature-list .icon {
+            background: rgba(79, 172, 254, 0.2);
+            color: #4facfe;
+        }
+
+        /* Code Block */
+        .code-block {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+        }
+
+        .code-block code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .code-block .comment {
+            color: var(--text-muted);
+        }
+
+        .code-block .keyword {
+            color: var(--accent-purple);
+        }
+
+        .code-block .string {
+            color: var(--accent-green);
+        }
+
+        .code-block .function {
+            color: var(--accent-blue);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-card .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-card.old .value {
+            color: #ff6b6b;
+        }
+
+        .stat-card.new .value {
+            color: #4facfe;
+        }
+
+        .stat-card .label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .stat-card .comparison {
+            margin-top: 0.75rem;
+            font-size: 0.8rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .stat-card .comparison.better {
+            background: rgba(63, 185, 80, 0.2);
+            color: var(--accent-green);
+        }
+
+        /* Diagram */
+        .diagram-container {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .diagram-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .flow-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .flow-box {
+            background: var(--bg-tertiary);
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            min-width: 200px;
+        }
+
+        .flow-box.highlight {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 20px rgba(88, 166, 255, 0.2);
+        }
+
+        .flow-arrow {
+            color: var(--text-muted);
+            font-size: 1.5rem;
+        }
+
+        .flow-row {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* Hebrew RTL Example */
+        .hebrew-example {
+            direction: rtl;
+            text-align: right;
+            background: var(--bg-tertiary);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .hebrew-example .label {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            direction: ltr;
+            text-align: left;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .comparison-table th {
+            background: var(--bg-secondary);
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .comparison-table tr:hover td {
+            background: var(--bg-secondary);
+        }
+
+        .comparison-table .old-col {
+            color: #ff6b6b;
+        }
+
+        .comparison-table .new-col {
+            color: #4facfe;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--accent-blue);
+            text-decoration: none;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            nav ul {
+                gap: 1rem;
+            }
+
+            .section-header h2 {
+                font-size: 2rem;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-content animate">
+            <h1>Agadah-Bot Architecture</h1>
+            <p class="subtitle">From CrewAI/LangGraph to Claude Agent SDK</p>
+            <div class="badge-row">
+                <span class="badge badge-old">Old: CrewAI + LangGraph</span>
+                <span class="badge badge-new">New: Claude Agent SDK</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Navigation -->
+    <nav>
+        <ul>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#pipeline">Agent Pipeline</a></li>
+            <li><a href="#state">State Management</a></li>
+            <li><a href="#tools">Tools</a></li>
+            <li><a href="#code">Code Structure</a></li>
+            <li><a href="#dependencies">Dependencies</a></li>
+        </ul>
+    </nav>
+
+    <!-- Overview Section -->
+    <section id="overview">
+        <div class="container">
+            <div class="section-header">
+                <h2>Architecture Overview</h2>
+                <p>A complete rewrite focusing on simplicity and direct API integration</p>
+            </div>
+
+            <div class="comparison-grid">
+                <!-- Old Architecture -->
+                <div class="arch-card old">
+                    <h3>
+                        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                        Old Architecture
+                    </h3>
+                    <p class="tech-stack">CrewAI + LangGraph + LangChain</p>
+
+                    <ul class="feature-list">
+                        <li>
+                            <span class="icon">●</span>
+                            <span>CrewAI for multi-agent orchestration with sequential process</span>
+                        </li>
+                        <li>
+                            <span class="icon">●</span>
+                            <span>LangGraph for state machine conversation flow with interrupts</span>
+                        </li>
+                        <li>
+                            <span class="icon">●</span>
+                            <span>7 specialized agents in the pipeline</span>
+                        </li>
+                        <li>
+                            <span class="icon">●</span>
+                            <span>OpenRouter routing for LLM calls</span>
+                        </li>
+                        <li>
+                            <span class="icon">●</span>
+                            <span>Complex state persistence with checkpointing</span>
+                        </li>
+                        <li>
+                            <span class="icon">●</span>
+                            <span>Dual engine system (CrewAI + LangGraph)</span>
+                        </li>
+                    </ul>
+
+                    <div class="code-block">
+                        <code>
+<span class="comment"># CrewAI Crew Assembly</span>
+<span class="keyword">from</span> crewai <span class="keyword">import</span> Crew, Process
+
+crew = Crew(
+    agents=[collector, confirmer, researcher,
+            creator, safety, reviewer, formatter],
+    tasks=[...],
+    process=Process.<span class="function">sequential</span>
+)
+                        </code>
+                    </div>
+                </div>
+
+                <!-- New Architecture -->
+                <div class="arch-card new">
+                    <h3>
+                        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                        New Architecture
+                    </h3>
+                    <p class="tech-stack">Claude Agent SDK (Anthropic)</p>
+
+                    <ul class="feature-list">
+                        <li>
+                            <span class="icon">✓</span>
+                            <span>Custom agent framework built directly on Anthropic SDK</span>
+                        </li>
+                        <li>
+                            <span class="icon">✓</span>
+                            <span>Two-phase architecture: Collection → Generation</span>
+                        </li>
+                        <li>
+                            <span class="icon">✓</span>
+                            <span>4 streamlined generation agents</span>
+                        </li>
+                        <li>
+                            <span class="icon">✓</span>
+                            <span>Direct Claude API calls</span>
+                        </li>
+                        <li>
+                            <span class="icon">✓</span>
+                            <span>Simple JSON file-based conversation storage</span>
+                        </li>
+                        <li>
+                            <span class="icon">✓</span>
+                            <span>Single unified engine</span>
+                        </li>
+                    </ul>
+
+                    <div class="code-block">
+                        <code>
+<span class="comment"># Custom Agent Framework</span>
+<span class="keyword">from</span> core <span class="keyword">import</span> Agent, ClaudeClient
+
+agent = Agent(
+    role=<span class="string">"Content Researcher"</span>,
+    goal=<span class="string">"Find relevant stories"</span>,
+    tools=[search_tool, fetch_tool]
+)
+                        </code>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card old">
+                    <div class="value">7</div>
+                    <div class="label">Agents (Old)</div>
+                </div>
+                <div class="stat-card new">
+                    <div class="value">5</div>
+                    <div class="label">Agents (New)</div>
+                    <span class="comparison better">-28% complexity</span>
+                </div>
+                <div class="stat-card old">
+                    <div class="value">~15</div>
+                    <div class="label">Dependencies (Old)</div>
+                </div>
+                <div class="stat-card new">
+                    <div class="value">~6</div>
+                    <div class="label">Dependencies (New)</div>
+                    <span class="comparison better">-60% deps</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pipeline Section -->
+    <section id="pipeline">
+        <div class="container">
+            <div class="section-header">
+                <h2>Agent Pipeline Comparison</h2>
+                <p>From 7 sequential agents to a streamlined 2-phase architecture</p>
+            </div>
+
+            <div class="comparison-grid">
+                <!-- Old Pipeline -->
+                <div class="arch-card old">
+                    <h3>Old Pipeline (7 Agents)</h3>
+                    <p class="tech-stack">Sequential CrewAI Process</p>
+
+                    <div class="pipeline">
+                        <div class="pipeline-phase">Collection Phase</div>
+                        <div class="pipeline-row">
+                            <div class="pipeline-node">Details Collector</div>
+                            <span class="pipeline-arrow">→</span>
+                            <div class="pipeline-node">Details Confirmer</div>
+                        </div>
+
+                        <div class="pipeline-phase">Generation Phase</div>
+                        <div class="pipeline-row">
+                            <div class="pipeline-node">Content Researcher</div>
+                        </div>
+                        <div class="pipeline-row">
+                            <span class="pipeline-arrow">↓</span>
+                        </div>
+                        <div class="pipeline-row">
+                            <div class="pipeline-node">Activity Creator</div>
+                        </div>
+                        <div class="pipeline-row">
+                            <span class="pipeline-arrow">↓</span>
+                        </div>
+                        <div class="pipeline-row">
+                            <div class="pipeline-node">Safety Officer</div>
+                        </div>
+                        <div class="pipeline-row">
+                            <span class="pipeline-arrow">↓</span>
+                        </div>
+                        <div class="pipeline-row">
+                            <div class="pipeline-node">Activity Reviewer</div>
+                        </div>
+                        <div class="pipeline-row">
+                            <span class="pipeline-arrow">↓</span>
+                        </div>
+                        <div class="pipeline-row">
+                            <div class="pipeline-node">Activity Formatter</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- New Pipeline -->
+                <div class="arch-card new">
+                    <h3>New Pipeline (5 Agents)</h3>
+                    <p class="tech-stack">Two-Phase Architecture</p>
+
+                    <div class="pipeline">
+                        <div class="pipeline-phase">Phase 1: Interactive Collection</div>
+                        <div class="pipeline-row">
+                            <div class="pipeline-node">Collector Agent</div>
+                        </div>
+                        <div class="pipeline-row">
+                            <span class="pipeline-arrow">↓</span>
+                            <span style="color: var(--text-muted); font-size: 0.8rem; margin-left: 1rem;">User confirms</span>
+                        </div>
+
+                        <div class="pipeline-phase">Phase 2: Sequential Generation</div>
+                        <div class="pipeline-row">
+                            <div class="pipeline-node">Content Researcher</div>
+                        </div>
+                        <div class="pipeline-row">
+                            <span class="pipeline-arrow">↓</span>
+                        </div>
+                        <div class="pipeline-row">
+                            <div class="pipeline-node">Activity Creator</div>
+                        </div>
+                        <div class="pipeline-row">
+                            <span class="pipeline-arrow">↓</span>
+                        </div>
+                        <div class="pipeline-row">
+                            <div class="pipeline-node">Safety Officer</div>
+                        </div>
+                        <div class="pipeline-row">
+                            <span class="pipeline-arrow">↓</span>
+                        </div>
+                        <div class="pipeline-row">
+                            <div class="pipeline-node">Activity Formatter</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- What Changed -->
+            <div class="diagram-container">
+                <div class="diagram-title">Key Changes</div>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Aspect</th>
+                            <th class="old-col">Old (CrewAI)</th>
+                            <th class="new-col">New (Claude SDK)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Collection</td>
+                            <td class="old-col">2 agents (Collector + Confirmer)</td>
+                            <td class="new-col">1 unified Collector Agent</td>
+                        </tr>
+                        <tr>
+                            <td>Review Step</td>
+                            <td class="old-col">Separate Activity Reviewer agent</td>
+                            <td class="new-col">Merged into Safety Officer</td>
+                        </tr>
+                        <tr>
+                            <td>Orchestration</td>
+                            <td class="old-col">CrewAI sequential process</td>
+                            <td class="new-col">Custom AgentOrchestrator class</td>
+                        </tr>
+                        <tr>
+                            <td>Context Passing</td>
+                            <td class="old-col">Task delegation pattern</td>
+                            <td class="new-col">Direct context dict injection</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- State Management Section -->
+    <section id="state">
+        <div class="container">
+            <div class="section-header">
+                <h2>State Management</h2>
+                <p>From complex LangGraph state machines to simple JSON persistence</p>
+            </div>
+
+            <div class="comparison-grid">
+                <!-- Old State -->
+                <div class="arch-card old">
+                    <h3>LangGraph State Machine</h3>
+                    <p class="tech-stack">Complex interrupt-based flow</p>
+
+                    <div class="code-block">
+                        <code>
+<span class="comment"># LangGraph state with interrupts</span>
+<span class="keyword">class</span> GraphState(BaseModel):
+    messages: Annotated[List, add_messages]
+    current_phase: CollectionPhase
+    requirements: ActivityRequirements
+    asking_for: Optional[str]
+    user_confirmed: bool
+
+<span class="comment"># Interrupt for user input</span>
+<span class="keyword">def</span> <span class="function">ask_field</span>(state):
+    <span class="keyword">return</span> interrupt(question)
+                        </code>
+                    </div>
+
+                    <ul class="feature-list">
+                        <li>
+                            <span class="icon">●</span>
+                            <span>LangGraph's <code>add_messages</code> reducer</span>
+                        </li>
+                        <li>
+                            <span class="icon">●</span>
+                            <span>InMemorySaver for checkpointing</span>
+                        </li>
+                        <li>
+                            <span class="icon">●</span>
+                            <span><code>interrupt()</code> calls pause execution</span>
+                        </li>
+                        <li>
+                            <span class="icon">●</span>
+                            <span><code>Command(resume=...)</code> to continue</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- New State -->
+                <div class="arch-card new">
+                    <h3>Simple JSON Persistence</h3>
+                    <p class="tech-stack">Pydantic models + file storage</p>
+
+                    <div class="code-block">
+                        <code>
+<span class="comment"># Simple Pydantic state</span>
+<span class="keyword">class</span> ConversationState(BaseModel):
+    conversation_id: str
+    phase: ConversationPhase
+    messages: List[Message]
+    requirements: ActivityRequirements
+    user_confirmed: bool
+
+<span class="comment"># Simple file save</span>
+store.<span class="function">save</span>(state)  <span class="comment"># → JSON file</span>
+                        </code>
+                    </div>
+
+                    <ul class="feature-list">
+                        <li>
+                            <span class="icon">✓</span>
+                            <span>Plain Pydantic models</span>
+                        </li>
+                        <li>
+                            <span class="icon">✓</span>
+                            <span>JSON files in <code>/data/conversations/</code></span>
+                        </li>
+                        <li>
+                            <span class="icon">✓</span>
+                            <span>Phase enum for state tracking</span>
+                        </li>
+                        <li>
+                            <span class="icon">✓</span>
+                            <span>No special resume mechanism needed</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- State Flow Diagram -->
+            <div class="diagram-container">
+                <div class="diagram-title">State Machine Flow</div>
+                <div class="flow-diagram">
+                    <div class="flow-row">
+                        <div class="flow-box">START</div>
+                        <span class="flow-arrow">→</span>
+                        <div class="flow-box">COLLECTING</div>
+                        <span class="flow-arrow">→</span>
+                        <div class="flow-box">ASKING_DETAILS</div>
+                    </div>
+                    <span class="flow-arrow">↓</span>
+                    <div class="flow-row">
+                        <div class="flow-box">ASKING_OPTIONAL</div>
+                        <span class="flow-arrow">→</span>
+                        <div class="flow-box">CONFIRMING</div>
+                        <span class="flow-arrow">→</span>
+                        <div class="flow-box highlight">CONFIRMED</div>
+                    </div>
+                    <span class="flow-arrow">↓</span>
+                    <div class="flow-row">
+                        <div class="flow-box">GENERATING</div>
+                        <span class="flow-arrow">→</span>
+                        <div class="flow-box highlight">COMPLETED</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tools Section -->
+    <section id="tools">
+        <div class="container">
+            <div class="section-header">
+                <h2>Tool Integration</h2>
+                <p>Same tools, cleaner integration</p>
+            </div>
+
+            <div class="comparison-grid">
+                <!-- Old Tools -->
+                <div class="arch-card old">
+                    <h3>CrewAI BaseTool</h3>
+                    <p class="tech-stack">Inherits from CrewAI's BaseTool class</p>
+
+                    <div class="code-block">
+                        <code>
+<span class="keyword">from</span> crewai.tools.base_tool <span class="keyword">import</span> BaseTool
+
+<span class="keyword">class</span> AgadahSearchTool(BaseTool):
+    name: str = <span class="string">"Agadah Search"</span>
+    description: str = <span class="string">"""..."""</span>
+
+    <span class="keyword">def</span> <span class="function">_run</span>(self, query: str) -> str:
+        <span class="comment"># Implementation</span>
+        <span class="keyword">return</span> json.dumps(results)
+                        </code>
+                    </div>
+                </div>
+
+                <!-- New Tools -->
+                <div class="arch-card new">
+                    <h3>Custom Tool Class</h3>
+                    <p class="tech-stack">Lightweight dataclass with Claude API format</p>
+
+                    <div class="code-block">
+                        <code>
+<span class="keyword">from</span> core.tool <span class="keyword">import</span> create_tool
+
+agadah_search_tool = <span class="function">create_tool</span>(
+    name=<span class="string">"agadah_search"</span>,
+    description=<span class="string">"""..."""</span>,
+    func=agadah_search,
+    parameters={
+        <span class="string">"query"</span>: {<span class="string">"type"</span>: <span class="string">"string"</span>}
+    }
+)
+                        </code>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tools List -->
+            <div class="diagram-container">
+                <div class="diagram-title">Available Tools (Same in Both)</div>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Tool</th>
+                            <th>Purpose</th>
+                            <th>Used By</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>agadah_search</code></td>
+                            <td>Search WordPress API for stories</td>
+                            <td>Content Researcher</td>
+                        </tr>
+                        <tr>
+                            <td><code>agadah_fetch_content</code></td>
+                            <td>Fetch full story content from URLs</td>
+                            <td>Content Researcher</td>
+                        </tr>
+                        <tr>
+                            <td><code>game_db_search</code></td>
+                            <td>Search local game database</td>
+                            <td>Activity Creator</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Hebrew Example -->
+            <div class="diagram-container">
+                <div class="diagram-title">Example: Hebrew Conversation Flow</div>
+                <div class="hebrew-example">
+                    <div class="label">User Input (RTL Hebrew)</div>
+                    <p>אני רוצה פעילות על חג הסיגד לשכבת הראה</p>
+                </div>
+                <div class="hebrew-example" style="margin-top: 0.5rem;">
+                    <div class="label">Extracted Requirements</div>
+                    <p><strong>נושא:</strong> חג הסיגד | <strong>קבוצת גיל:</strong> 14-18 (הראה)</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Code Structure Section -->
+    <section id="code">
+        <div class="container">
+            <div class="section-header">
+                <h2>Code Structure</h2>
+                <p>Clean, modular architecture</p>
+            </div>
+
+            <div class="comparison-grid">
+                <!-- Old Structure -->
+                <div class="arch-card old">
+                    <h3>Old Project Structure</h3>
+                    <div class="code-block">
+                        <code>
+agadah-bot/
+├── agents/youth_workshop/
+│   ├── current/
+│   │   ├── agents.py
+│   │   ├── tasks.py
+│   │   ├── crew.py
+│   │   └── models.py
+│   └── shared/data/
+├── src/
+│   ├── langgraph_collector/
+│   │   ├── graph.py
+│   │   ├── nodes.py
+│   │   └── state.py
+│   ├── langgraph_generator/
+│   └── chat_service/
+├── tools/
+└── api/
+                        </code>
+                    </div>
+                </div>
+
+                <!-- New Structure -->
+                <div class="arch-card new">
+                    <h3>New Project Structure</h3>
+                    <div class="code-block">
+                        <code>
+agadah-claude-sdk/
+├── core/
+│   ├── agent.py
+│   ├── tool.py
+│   ├── orchestrator.py
+│   ├── claude_client.py
+│   └── state.py
+├── agents/
+│   ├── collector.py
+│   ├── content_researcher.py
+│   ├── activity_creator.py
+│   └── ...
+├── phases/
+│   ├── collector.py
+│   └── generator.py
+├── tools/
+├── models/
+├── persistence/
+└── api/
+                        </code>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Core Framework -->
+            <div class="diagram-container">
+                <div class="diagram-title">Core Framework Components</div>
+                <div class="flow-diagram">
+                    <div class="flow-row">
+                        <div class="flow-box highlight">ClaudeClient</div>
+                        <div class="flow-box">Tool</div>
+                        <div class="flow-box">Agent</div>
+                        <div class="flow-box">Orchestrator</div>
+                    </div>
+                </div>
+                <p style="text-align: center; color: var(--text-secondary); margin-top: 1rem; font-size: 0.9rem;">
+                    Four core classes that power the entire framework
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dependencies Section -->
+    <section id="dependencies">
+        <div class="container">
+            <div class="section-header">
+                <h2>Dependencies Comparison</h2>
+                <p>60% reduction in external dependencies</p>
+            </div>
+
+            <div class="comparison-grid">
+                <!-- Old Dependencies -->
+                <div class="arch-card old">
+                    <h3>Old Dependencies</h3>
+                    <div class="code-block">
+                        <code>
+<span class="comment"># requirements.txt (~15 packages)</span>
+crewai>=0.28.0
+crewai-tools>=0.1.0
+langgraph>=0.0.30
+langchain>=0.1.0
+langchain-core>=0.1.0
+langchain-community>=0.0.1
+langchain-anthropic>=0.1.0
+litellm>=1.0.0
+openai>=1.0.0
+fastapi>=0.109.0
+pydantic>=2.5.0
+aiohttp>=3.9.0
+beautifulsoup4>=4.12.0
+python-dotenv>=1.0.0
+requests>=2.31.0
+                        </code>
+                    </div>
+                </div>
+
+                <!-- New Dependencies -->
+                <div class="arch-card new">
+                    <h3>New Dependencies</h3>
+                    <div class="code-block">
+                        <code>
+<span class="comment"># requirements.txt (~6 packages)</span>
+anthropic>=0.40.0
+fastapi>=0.109.0
+uvicorn>=0.27.0
+pydantic>=2.5.0
+aiohttp>=3.9.0
+beautifulsoup4>=4.12.0
+python-dotenv>=1.0.0
+                        </code>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Benefits -->
+            <div class="stats-grid">
+                <div class="stat-card new">
+                    <div class="value">-60%</div>
+                    <div class="label">Fewer Dependencies</div>
+                </div>
+                <div class="stat-card new">
+                    <div class="value">Direct</div>
+                    <div class="label">API Integration</div>
+                </div>
+                <div class="stat-card new">
+                    <div class="value">Simpler</div>
+                    <div class="label">Debugging</div>
+                </div>
+                <div class="stat-card new">
+                    <div class="value">Faster</div>
+                    <div class="label">Install Time</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>Agadah-Bot Architecture Documentation</p>
+        <p style="margin-top: 0.5rem;">
+            <a href="https://github.com/aviz">GitHub</a> ·
+            Built with Claude Agent SDK
+        </p>
+    </footer>
+
+    <script>
+        // Smooth scroll for navigation
+        document.querySelectorAll('nav a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                target.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        // Animate on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.arch-card, .diagram-container').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
